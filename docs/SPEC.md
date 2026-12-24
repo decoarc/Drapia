@@ -8,7 +8,7 @@ O Drapia é um guarda-roupa digital com provador virtual que roda no próprio PC
 
 Hoje existe **um provador que veste uma peça de cima em uma foto**. Guarda-roupa, conjuntos e lista de desejos ainda não existem.
 
-**Próximo passo (a confirmar com você):** guarda-roupa (C1) ou aceitar foto de peça vestida em modelo (B4).
+**Implementação pausada em 2026-12-24.** Ao retomar: rodar o teste do B4 (`experiments/fashn/worn.py`) e decidir se a peça vestida em modelo entra no provador.
 
 ## 2. Regras do produto
 
@@ -91,7 +91,7 @@ São poucos casos: mostram que o caminho é viável, não que a qualidade está 
 - B1. Fidelidade de detalhes: gola, zíper, bolsos, estampas e logotipos.
 - B2. Calças, shorts e saias.
 - B3. Vestidos e macacões.
-- B4. Foto de peça vestida em modelo, comum em lojas. Hoje é recusada.
+- B4. Foto de peça vestida em modelo, comum em lojas. Hoje é recusada. **Pausado em 2026-12-24:** o teste comparativo está escrito em `experiments/fashn/worn.py`, mas ainda não foi rodado.
 - B5. Várias peças na mesma foto.
 - B6. Poses difíceis e fotos de lado ou de costas.
 
@@ -137,7 +137,6 @@ Contas, rede social, nuvem, pagamentos, afiliados, recomendação de tamanho e a
 
 ## 6. Riscos
 
-- **Nada foi salvo no histórico do git ainda.** Não há commit para voltar atrás. Recomendo fazer o primeiro antes de continuar.
 - **Tecido inventado da mesma cor da peça** passa despercebido pelo verificador.
 - **Licença:** o `fashn-human-parser` herda a licença NVIDIA do SegFormer, que só permite pesquisa ou avaliação. Para vender o produto, ele terá de ser trocado ou licenciado.
 - **Computador mínimo:** só foi testado neste PC. Não se sabe se funciona com menos de 8 GB de memória de vídeo.
