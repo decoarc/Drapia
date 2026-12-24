@@ -1,0 +1,23 @@
+# Gradle / Android
+.gradle/
+build/
+local.properties
+*.apk
+*.aab
+.idea/
+*.iml
+.cxx/
+captures/
+
+# Experimentos
+.venv/
+__pycache__/
+experiments/**/outputs/
+experiments/**/weights/
+*.pte
+*.onnx
+*.safetensors
+*.ckpt
+
+# Fotos reais nunca entram no repositório (ver fixtures/README.md)
+fixtures/private/
