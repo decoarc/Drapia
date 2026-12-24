@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "Drapia",
+  "version": "0.1.0",
+  "description": "Traz para o Drapia, neste computador, as fotos do produto cujo link você colou.",
+  "minimum_chrome_version": "120",
+  "permissions": ["scripting"],
+  "host_permissions": ["https://*.zara.com/*"],
+  "optional_host_permissions": ["https://*/*"],
+  "background": {"service_worker": "worker.js"},
+  "content_scripts": [{"matches": ["http://127.0.0.1:8420/*"], "js": ["bridge.js"], "run_at": "document_start"}]
+}

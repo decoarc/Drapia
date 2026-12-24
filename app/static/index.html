@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drapia</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header>
+  <h1>Drapia</h1>
+  <p>Suas fotos ficam neste computador.</p>
+</header>
+<main>
+  <form id="form" aria-label="Nova prova">
+    <div class="drops">
+      <div class="drop" data-kind="person">
+        <input type="file" id="person" accept="image/jpeg,image/png,image/webp">
+        <label for="person"><img alt="" hidden><span class="empty"><b>Foto da pessoa</b><small>De frente, com rosto e tronco visíveis</small></span></label>
+        <button type="button" class="swap" hidden>Trocar pessoa</button>
+      </div>
+      <div class="drop" data-kind="garment">
+        <input type="file" id="garment" accept="image/jpeg,image/png,image/webp">
+        <label for="garment"><img alt="" hidden><span class="empty"><b>Foto da peça</b><small>Peça de cima, sozinha, em fundo liso</small></span></label>
+        <button type="button" class="swap" hidden>Trocar peça</button>
+      </div>
+    </div>
+    <p class="hint">Clique, arraste ou cole um print com <kbd>Ctrl</kbd> <kbd>V</kbd>.</p>
+    <div id="bylink">
+      <label for="link">Ou cole o link do produto</label>
+      <div><input id="link" type="text" inputmode="url" autocomplete="off" placeholder="https://"><button type="button" id="fetch">Buscar</button></div>
+      <p id="linkstatus" class="hint" role="status"></p>
+      <ul id="photos" hidden aria-label="Fotos do produto"></ul>
+    </div>
+    <button id="go" class="primary" disabled>Provar</button>
+  </form>
+
+  <section id="stage" aria-label="Resultado">
+    <div id="blank"><p>O resultado aparece aqui.</p></div>
+    <figure id="view" hidden>
+      <div id="compare">
+        <img id="after" alt="Pessoa vestindo a peça">
+        <img id="before" alt="Foto original">
+        <span id="line" aria-hidden="true"></span>
+        <input id="slider" type="range" min="0" max="100" value="0" aria-label="Comparar com a foto original">
+      </div>
+      <figcaption><span>Resultado</span><span>Arraste para ver o original</span></figcaption>
+    </figure>
+    <div id="busy" hidden role="status" aria-live="polite">
+      <p id="busytext"></p>
+      <progress id="bar" max="1" value="0"></progress>
+      <button type="button" id="cancel">Cancelar</button>
+    </div>
+    <p id="error" role="alert" hidden></p>
+    <p id="warning" hidden>Pode haver algo nesta imagem que não faz parte da peça. Confira ou gere outra versão.</p>
+    <div id="actions" hidden>
+      <button type="button" id="final" class="primary">Gerar versão final</button>
+      <button type="button" id="again">Outra versão</button>
+      <a id="save" download="drapia.png">Baixar</a>
+      <button type="button" id="remove">Excluir</button>
+    </div>
+  </section>
+</main>
+<section id="history" hidden aria-label="Provas anteriores">
+  <h2>Provas anteriores</h2>
+  <ul id="strip"></ul>
+</section>
+<dialog id="ask">
+  <p>Excluir esta prova? A imagem e as fotos usadas nela serão apagadas deste computador.</p>
+  <form method="dialog"><button value="no">Manter</button><button value="yes" class="primary">Excluir</button></form>
+</dialog>
+<script src="/static/app.js"></script>
+</body>
+</html>
