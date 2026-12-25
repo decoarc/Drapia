@@ -8,7 +8,7 @@ O Drapia é um guarda-roupa digital com provador virtual que roda no próprio PC
 
 Hoje existe **um provador que veste uma peça de cima em uma foto**. Guarda-roupa, conjuntos e lista de desejos ainda não existem.
 
-**Implementação pausada em 2026-12-24.** Ao retomar: rodar o teste do B4 (`experiments/fashn/worn.py`) e decidir se a peça vestida em modelo entra no provador.
+**Próximo passo (a confirmar com você):** guarda-roupa e minhas fotos (C1, C2).
 
 ## 2. Regras do produto
 
@@ -38,6 +38,7 @@ Definidas por você durante os testes ou no escopo:
 | Buscar a foto da peça pelo link do produto (extensão do Chrome) | Feito. Você instalou a extensão e confirmou que funciona em 2026-12-24 |
 | Gerar prévia, ver o progresso e cancelar | Testado na página |
 | Comparar antes e depois, ver o histórico | Testado na página |
+| Peça vestida em modelo: duas versões para escolher e aviso sobre jaqueta aberta | Testado na página com o motor real e uma camisa (39 s) |
 | Gerar versão final | Feito, imagem final gerada com a jaqueta |
 | Baixar e excluir | Excluir testado na página; em Baixar, o link entrega a imagem, mas o clique não foi feito |
 | Liberar os modelos após 5 minutos sem provas | Feito, medido com o motor real |
@@ -45,7 +46,7 @@ Definidas por você durante os testes ou no escopo:
 | Aviso e nova tentativa quando surge tecido que não é da peça | Feito, calibrado com uma só jaqueta |
 | Recusa de acesso vindo de outros sites | Coberto por teste automático |
 
-Os 13 testes automáticos passaram na última execução. Eles usam um motor simulado: não avaliam a qualidade das imagens.
+Os 20 testes automáticos passaram na última execução. Eles usam um motor simulado: não avaliam a qualidade das imagens.
 
 ### Medições (RTX 4070 Laptop, 8 GB)
 
@@ -91,7 +92,7 @@ São poucos casos: mostram que o caminho é viável, não que a qualidade está 
 - B1. Fidelidade de detalhes: gola, zíper, bolsos, estampas e logotipos.
 - B2. Calças, shorts e saias.
 - B3. Vestidos e macacões.
-- B4. Foto de peça vestida em modelo, comum em lojas. Hoje é recusada. **Pausado em 2026-12-24:** o teste comparativo está escrito em `experiments/fashn/worn.py`, mas ainda não foi rodado.
+- B4. Foto de peça vestida em modelo, comum em lojas. **Feito para peça fechada em 2026-12-24.** Testado com 5 peças ([registro](../experiments/fashn/README.md)): viável para peça fechada, mas nenhum dos dois modos venceu em todas. Com jaqueta aberta, a camiseta do modelo vem junto, o que fere a regra 2; o app não detecta esse caso, só avisa. Falta separar a jaqueta da roupa de baixo.
 - B5. Várias peças na mesma foto.
 - B6. Poses difíceis e fotos de lado ou de costas.
 
@@ -131,7 +132,7 @@ Contas, rede social, nuvem, pagamentos, afiliados, recomendação de tamanho e a
 | Natural, mas com detalhes errados | Fazer B1 antes de qualquer outra coisa |
 | Não natural | Comparar com o FLUX.2 Klein 4B comprimido, ainda não testado neste PC |
 
-**Ordem após a aprovação (proposta):** guarda-roupa e minhas fotos (C1, C2) → calças (B2) → peça em modelo (B4) → vestidos (B3) → várias peças (B5) → conjuntos (C3) → lista de desejos e importação (C4, C5) → backup (C6). O guarda-roupa vem primeiro porque torna o provador útil no dia a dia. B6 entra conforme a necessidade.
+**Ordem após a aprovação (proposta):** guarda-roupa e minhas fotos (C1, C2) → calças (B2) → vestidos (B3) → várias peças (B5) → conjuntos (C3) → lista de desejos e importação (C4, C5) → backup (C6). O guarda-roupa vem primeiro porque torna o provador útil no dia a dia. B6 entra conforme a necessidade.
 
 **Em paralelo, sem depender do seu teste:** A5 e o que resta de A3 e A4.
 

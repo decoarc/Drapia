@@ -1,6 +1,6 @@
 const $ = id => document.getElementById(id);
 const files = {person: null, garment: null};
-let current = null, job = null, lastDrop = null;
+let current = null, list = [], job = null, lastDrop = null;
 
 async function api(url, opts) {
   let r;
@@ -100,7 +100,7 @@ function addPhoto({n, data}) {
 addEventListener("message", e => {
   if (e.source !== window || e.origin !== location.origin || !searching || e.data?.id !== searching) return;
   if (e.data.drapia === "foto") addPhoto(e.data);
-  if (e.data.drapia === "fim") endSearch("Escolha a foto que mostra só a peça, de frente.");
+  if (e.data.drapia === "fim") endSearch("Prefira a foto que mostra só a peça, de frente.");
   if (e.data.drapia === "erro") { endSearch(""); fail(new Error(e.data.text)); }
 });
 $("fetch").onclick = () => { if (searching) { ask({drapia: "parar"}); endSearch(""); } else search(); };
@@ -111,6 +111,15 @@ function show(meta) {
   $("view").hidden = $("actions").hidden = !meta;
   $("blank").hidden = !!meta || !!job;
   $("warning").hidden = !meta?.warning;
+  $("worn").hidden = !meta?.mode;
+  const pair = meta?.mode ? list.filter(m => m.pair === meta.pair).sort((a, b) => a.mode < b.mode ? -1 : 1) : [];
+  $("versions").hidden = pair.length < 2;
+  $("versions").replaceChildren(...pair.map((m, n) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = `Versão ${n + 1}`; b.setAttribute("aria-pressed", m.id === meta.id);
+    b.onclick = () => { fail(null); show(m); $("versions").children[n].focus(); };
+    return b;
+  }));
   if (meta) {
     $("after").src = `/api/results/${meta.id}/result`;
     $("before").src = `/api/results/${meta.id}/person`;
@@ -124,7 +133,7 @@ function show(meta) {
 $("slider").oninput = e => $("compare").style.setProperty("--x", e.target.value + "%");
 
 async function history() {
-  const list = await api("/api/results");
+  list = await api("/api/results");
   $("history").hidden = !list.length;
   $("strip").replaceChildren(...list.map(m => {
     const li = document.createElement("li"), b = document.createElement("button"), i = new Image(), s = document.createElement("span");

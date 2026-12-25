@@ -30,6 +30,19 @@ def has(labels, *names):
     return np.isin(labels, [L[n] for n in names])
 
 
+def is_worn(labels):
+    """A foto da peça mostra alguém, mesmo com a cabeça cortada."""
+    return has(labels, "face", "arms", "hands").mean() > .002
+
+
+def worn_mask(labels):
+    """Máscara da peça de cima vestida em alguém. Jaqueta aberta inclui a roupa de baixo: o analisador não as separa."""
+    n, lab, st, _ = cv2.connectedComponentsWithStats(has(labels, "top", "dress", "scarf").astype(np.uint8))
+    if n < 2 or st[1:, cv2.CC_STAT_AREA].max() < .01 * labels.size:
+        raise UserError("Não encontrei a peça de cima na foto. Use uma foto em que ela apareça inteira.")
+    return (lab == 1 + st[1:, cv2.CC_STAT_AREA].argmax()).astype(np.uint8)
+
+
 def paste(person, labels, garment, mask):
     """Cola a peça inteira: largura pelos braços e tronco, topo no queixo, rosto e cabelo na frente."""
     ys, xs = np.nonzero(mask)

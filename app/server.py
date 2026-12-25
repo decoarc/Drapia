@@ -95,13 +95,21 @@ def create_app(engine=None, home=HOME, idle=IDLE):
                     job.update(text=text, progress=round(value, 3))
 
                 t0 = time.perf_counter()
-                img, meta = engine.run(load("person"), load("garment"), job["quality"], job["seed"], progress,
-                                       lambda: job["cancel"])
-                Image.fromarray(img).save(d / FILES["result"])
-                meta |= {"id": jid, "quality": job["quality"], "created": time.time(),
-                         "seconds": round(time.perf_counter() - t0, 1)}
-                (d / "meta.json").write_text(json.dumps(meta), "utf8")
-                job.update(state="done", progress=1, result=meta)
+                made = engine.run(load("person"), load("garment"), job["quality"], job["seed"], progress,
+                                  lambda: job["cancel"], job["mode"])
+                seconds, metas = round(time.perf_counter() - t0, 1), []
+                for n, (img, meta) in enumerate(made):  # cada versão tem pasta própria, para excluir uma sem perder a outra
+                    rid = uuid.uuid4().hex if n else jid
+                    if n:
+                        (results / rid).mkdir()
+                        for k in ("person", "garment"):
+                            shutil.copyfile(d / FILES[k], results / rid / FILES[k])
+                    Image.fromarray(img).save(results / rid / FILES["result"])
+                    metas.append(meta | {"id": rid, "pair": jid, "quality": job["quality"], "created": time.time(),
+                                         "seconds": seconds})
+                for meta in metas:
+                    (results / meta["id"] / "meta.json").write_text(json.dumps(meta), "utf8")
+                job.update(state="done", progress=1, result=metas[0])
             except Cancelled:
                 job.update(state="cancelled", text="Cancelado")
             except UserError as e:
@@ -152,6 +160,9 @@ def create_app(engine=None, home=HOME, idle=IDLE):
             raise HTTPException(422, "Semente inválida.")
         images = {}
         src = folder(source) if source else None
+        mode = None
+        if src and quality == "final" and not garment:  # a final repete a versão que a pessoa escolheu
+            mode = json.loads((src / "meta.json").read_text("utf8")).get("mode")
         for key, up, what in (("person", person, "pessoa"), ("garment", garment, "peça")):
             if up:
                 images[key] = read_upload(up, what)
@@ -163,7 +174,8 @@ def create_app(engine=None, home=HOME, idle=IDLE):
         (results / jid).mkdir()
         images["person"].save(results / jid / FILES["person"], quality=95)
         images["garment"].save(results / jid / FILES["garment"])
-        jobs[jid] = dict(state="queued", text="Na fila", progress=0, quality=quality, seed=seed, cancel=False)
+        jobs[jid] = dict(state="queued", text="Na fila", progress=0, quality=quality, seed=seed, mode=mode,
+                         cancel=False)
         pending.put(jid)
         return {"id": jid}
 
@@ -171,7 +183,7 @@ def create_app(engine=None, home=HOME, idle=IDLE):
     def status(jid: str):
         if jid not in jobs:
             raise HTTPException(404, "Geração não encontrada.")
-        return {k: v for k, v in jobs[jid].items() if k not in ("cancel", "seed")}
+        return {k: v for k, v in jobs[jid].items() if k not in ("cancel", "seed", "mode")}
 
     @app.post("/api/jobs/{jid}/cancel")
     def cancel(jid: str):
