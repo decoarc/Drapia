@@ -22,7 +22,7 @@
       </div>
       <div class="drop" data-kind="garment">
         <input type="file" id="garment" accept="image/jpeg,image/png,image/webp">
-        <label for="garment"><img alt="" hidden><span class="empty"><b>Foto da peça</b><small>Peça de cima, sozinha, em fundo liso</small></span></label>
+        <label for="garment"><img alt="" hidden><span class="empty"><b>Foto da peça</b><small>Peça de cima, sozinha em fundo liso ou vestida e fechada</small></span></label>
         <button type="button" class="swap" hidden>Trocar peça</button>
       </div>
     </div>
@@ -53,7 +53,9 @@
       <button type="button" id="cancel">Cancelar</button>
     </div>
     <p id="error" role="alert" hidden></p>
-    <p id="warning" hidden>Pode haver algo nesta imagem que não faz parte da peça. Confira ou gere outra versão.</p>
+    <div id="versions" role="group" aria-label="Versões desta prova" hidden></div>
+    <p id="worn" class="note" hidden>A foto da peça mostra alguém vestido. Se for uma jaqueta aberta, a roupa de baixo vem junto: nesse caso, use uma foto só da peça.</p>
+    <p id="warning" class="note" hidden>Pode haver algo nesta imagem que não faz parte da peça. Confira ou gere outra versão.</p>
     <div id="actions" hidden>
       <button type="button" id="final" class="primary">Gerar versão final</button>
       <button type="button" id="again">Outra versão</button>

@@ -19,11 +19,12 @@ class FakeEngine:
     error = None
     block = None
     unloads = 0
+    modes = (None,)
 
     def unload(self):
         self.unloads += 1
 
-    def run(self, person, garment, quality, seed, progress, cancelled):
+    def run(self, person, garment, quality, seed, progress, cancelled, mode=None):
         progress("Gerando", .5)
         if self.error:
             raise self.error
@@ -31,8 +32,9 @@ class FakeEngine:
             if cancelled():
                 raise Cancelled
             time.sleep(.01)
-        self.seen = person.shape, garment.shape, quality, seed
-        return np.zeros((50, 40, 3), np.uint8), {"seed": seed or 5, "invented": 0, "warning": False}
+        self.seen, self.mode = (person.shape, garment.shape, quality, seed), mode
+        return [(np.zeros((50, 40, 3), np.uint8), {"seed": seed or 5, "invented": 0, "warning": False, "mode": m})
+                for m in ([mode] if mode else self.modes)]
 
 
 @pytest.fixture
@@ -71,6 +73,35 @@ def test_fluxo_completo(ctx):
     assert wait(c, j2)["state"] == "done" and e.seen[2:] == ("final", 5)
     assert c.delete(f"/api/results/{jid}").status_code == 200
     assert not (d / jid).exists() and (d / j2).exists()
+
+
+def test_duas_versoes(ctx):
+    c, e, d = ctx
+    e.modes = "direto", "guiado"
+    jid = send(c).json()["id"]
+    first = wait(c, jid)["result"]
+    a, b = sorted(c.get("/api/results").json(), key=lambda m: m["mode"])
+    assert first == a and a["id"] == jid and a["pair"] == b["pair"]
+    assert c.get(f"/api/results/{b['id']}/person").status_code == 200
+    # a final segue a versão escolhida; excluir uma não apaga a outra
+    j2 = c.post("/api/jobs", data={"source": b["id"], "quality": "final", "seed": 5}).json()["id"]
+    assert wait(c, j2)["result"]["mode"] == e.mode == "guiado"
+    # outra prévia volta a gerar as duas
+    j3 = c.post("/api/jobs", data={"source": b["id"], "quality": "preview"}).json()["id"]
+    wait(c, j3)
+    assert e.mode is None
+    c.delete(f"/api/results/{jid}")
+    assert c.get(f"/api/results/{b['id']}/result").status_code == 200
+
+
+def test_trocar_a_peca_ignora_a_versao_anterior(ctx):
+    c, e, _ = ctx
+    e.modes = "direto", "guiado"
+    jid = send(c).json()["id"]
+    wait(c, jid)
+    j2 = c.post("/api/jobs", data={"source": jid, "quality": "final"}, files={"garment": ("g.png", png())}).json()["id"]
+    wait(c, j2)
+    assert e.mode is None
 
 
 def test_recusa_outros_sites(ctx):

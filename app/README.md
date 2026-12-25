@@ -12,7 +12,8 @@ Fotos e resultados ficam em `%LOCALAPPDATA%\drapia\data\results`, fora do OneDri
 
 ## Limites
 
-- Só peças de cima, com foto da peça sozinha. Calça, vestido e peça vestida em alguém não são aceitos ainda.
+- Só peças de cima. Calça e vestido não são aceitos ainda.
+- Peça vestida em alguém gera duas versões para escolher (cerca de 35 s). Só serve para peça fechada: em jaqueta aberta, a roupa de baixo do modelo vem junto, e o app só avisa.
 - Pose de lado ou braço levantado pode deformar gola e mangas.
 - O verificador de peça inventada foi calibrado com poucas imagens. Ele não vê tecido inventado da mesma cor da peça.
 - O resultado não indica tamanho nem caimento.

@@ -39,3 +39,22 @@ Requisito do usuário: nada que não foi informado pode aparecer. A peça pode f
 - **Verificador (`invented`):** fração da roupa gerada com cor ausente na peça. Imagens ruins: 10,0% a 15,5%. Boas: 2,0% a 8,8%. A folga é pequena e veio de uma única peça; não detecta tecido inventado da mesma cor da peça.
 - Com 12 passos leva cerca de 18 s; com 30, cerca de 44 s.
 - Limites: só parte de cima, peça sozinha em fundo liso, uma pessoa e uma jaqueta testadas. Uma jaqueta fotografada fechada tende a sair fechada.
+
+## Peça vestida em modelo (`worn.py`, 2026-12-24)
+
+Cinco peças, 12 passos, semente 42, 16 a 17 s por imagem. A comparação é visual.
+
+| Caso | Direto (foto inteira) | Guiado (recorte colado) |
+|---|---|---|
+| Camiseta branca na mulher | Natural | Manga deformada; copiou as dobras da pose do modelo |
+| Camiseta azul no homem de braço erguido | Bom | Restos claros junto à gola |
+| Camisa verde de manga dobrada, na mulher | Manga errada: virou longa (`covered_arms` 1,00) | Manga dobrada mantida (0,36), melhor |
+| Jaqueta marrom semiaberta, na mulher | Natural, mas trouxe a camiseta do modelo | Igual |
+| Jaqueta cinza aberta, na mulher | Ruim: fundiu jaqueta e camiseta | Jaqueta reconhecível, mas trouxe a camiseta do modelo |
+
+- **Nenhum modo venceu em todas:** direto nas camisetas, guiado na camisa e na jaqueta cinza. O recorte carrega a pose de quem veste a peça.
+- **Jaqueta aberta reprovada nos dois modos:** a roupa de baixo do modelo aparece na pessoa. O segmentador trata jaqueta e camiseta como uma peça só (`top`), então `invented` não acusa (até 0,008).
+- Nos dois modos, o logotipo pequeno virou borrão, as letras do globo ficaram ilegíveis e o cós do jeans da mulher perdeu detalhes.
+- A semente pesa: no app, com outra semente, o modo direto manteve a manga dobrada da camisa verde. Por isso o app gera os dois modos e a pessoa escolhe.
+- Limites: 5 peças, 1 semente, 2 pessoas; as 3 últimas só na mulher.
+- Fotos do Commons, não incluídas no repositório: [jaqueta marrom](https://commons.wikimedia.org/wiki/File:Fashion_Time,_Modeling_Photography_in_Tbilisi_-_Iranian_Model_-_Jorj_Barber_26.jpg) (Mostafameraji, CC0), [jaqueta cinza](https://commons.wikimedia.org/wiki/File:Man_in_distressed_jeans,_grey_jacket_and_T-shirt_with_skull_design.jpg) e [camisa verde](https://commons.wikimedia.org/wiki/File:Man_wearing_green_shirt-jacket,_blue_jeans_and_desert_boots_01.jpg) (May Lee, CC BY-SA 2.0).

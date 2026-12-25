@@ -1,4 +1,4 @@
-"""Teste descartável do B4: peça fotografada vestida em alguém. Uso: python worn.py SAIDA PESSOA:PECA [...]
+"""Teste descartável do B4: peça fotografada vestida em alguém. Uso: python worn.py SAIDA PESSOA=PECA [...]
 
 direto = foto inteira da peça, sem guia. guiado = peça segmentada e colada na pessoa antes de gerar.
 """
