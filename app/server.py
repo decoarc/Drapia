@@ -4,7 +4,6 @@ import json
 import logging
 import os
 import queue
-import re
 import shutil
 import sys
 import threading
@@ -27,12 +26,12 @@ from PIL import Image, ImageOps, UnidentifiedImageError  # noqa: E402
 
 from compose import UserError  # noqa: E402
 from engine import Cancelled, FashnEngine  # noqa: E402
+from library import ID, TYPES, Shelf, clean, encode  # noqa: E402
 
 PORT = 8420
 IDLE = 5 * 60  # segundos sem provas até liberar os modelos
 MAX_BYTES = 25 * 1024 * 1024
 Image.MAX_IMAGE_PIXELS = 60_000_000
-ID = re.compile(r"[0-9a-f]{32}")
 FILES = {"person": "person.jpg", "garment": "garment.png", "result": "result.png"}
 log = logging.getLogger("drapia")
 
@@ -58,10 +57,9 @@ def read_upload(up, what):
 
 def create_app(engine=None, home=HOME, idle=IDLE):
     results = Path(home) / "data" / "results"
-    results.mkdir(parents=True, exist_ok=True)
-    for old in results.iterdir():  # sobras de gerações interrompidas
-        if old.is_dir() and ID.fullmatch(old.name) and not (old / "meta.json").exists():
-            shutil.rmtree(old, ignore_errors=True)
+    clean(results)
+    shelves = {"people": Shelf(results.parent / "people", FILES["person"]),
+               "garments": Shelf(results.parent / "garments", FILES["garment"])}
     engine = engine or FashnEngine()
     jobs, pending = {}, queue.Queue()
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
@@ -70,6 +68,22 @@ def create_app(engine=None, home=HOME, idle=IDLE):
         if not ID.fullmatch(rid) or not (results / rid / "meta.json").exists():
             raise HTTPException(404, "Resultado não encontrado.")
         return results / rid
+
+    def saved(kind, iid=None):
+        """A prateleira pedida; com iid, confere também se o item existe."""
+        if kind not in shelves or (iid is not None and not shelves[kind].folder(iid)):
+            raise HTTPException(404, "Item não encontrado.")
+        return shelves[kind]
+
+    def details(kind, name, type_, notes):
+        name, notes = name.strip(), notes.strip()
+        if len(name) > 80 or len(notes) > 500:
+            raise HTTPException(422, "Use até 80 letras no nome e 500 nas observações.")
+        if kind == "people":
+            return {"name": name or "Foto"}
+        if type_ not in TYPES:
+            raise HTTPException(422, "Tipo de peça inválido.")
+        return {"name": name or type_, "type": type_, "notes": notes}
 
     def work():
         loaded = False
@@ -153,6 +167,7 @@ def create_app(engine=None, home=HOME, idle=IDLE):
 
     @app.post("/api/jobs")
     def create(quality: str = Form("preview"), source: str = Form(""), seed: int | None = Form(None),
+               person_id: str = Form(""), garment_id: str = Form(""),
                person: UploadFile | None = File(None), garment: UploadFile | None = File(None)):
         if quality not in ("preview", "final"):
             raise HTTPException(422, "Qualidade inválida.")
@@ -161,19 +176,22 @@ def create_app(engine=None, home=HOME, idle=IDLE):
         images = {}
         src = folder(source) if source else None
         mode = None
-        if src and quality == "final" and not garment:  # a final repete a versão que a pessoa escolheu
+        if src and quality == "final" and not garment and not garment_id:  # a final repete a versão que a pessoa escolheu
             mode = json.loads((src / "meta.json").read_text("utf8")).get("mode")
-        for key, up, what in (("person", person, "pessoa"), ("garment", garment, "peça")):
+        for key, up, iid, kind, what in (("person", person, person_id, "people", "pessoa"),
+                                         ("garment", garment, garment_id, "garments", "peça")):
             if up:
-                images[key] = read_upload(up, what)
+                images[key] = encode(read_upload(up, what), FILES[key])
+            elif iid:
+                images[key] = (saved(kind, iid).folder(iid) / FILES[key]).read_bytes()
             elif src:
-                images[key] = Image.open(src / FILES[key]).convert("RGB")
+                images[key] = (src / FILES[key]).read_bytes()
             else:
                 raise HTTPException(422, f"Falta a foto da {what}.")
         jid = uuid.uuid4().hex
         (results / jid).mkdir()
-        images["person"].save(results / jid / FILES["person"], quality=95)
-        images["garment"].save(results / jid / FILES["garment"])
+        for key, data in images.items():
+            (results / jid / FILES[key]).write_bytes(data)
         jobs[jid] = dict(state="queued", text="Na fila", progress=0, quality=quality, seed=seed, mode=mode,
                          cancel=False)
         pending.put(jid)
@@ -207,6 +225,43 @@ def create_app(engine=None, home=HOME, idle=IDLE):
     def delete(rid: str):
         shutil.rmtree(folder(rid))
         return {"ok": True}
+
+    @app.get("/api/items/{kind}")
+    def items(kind: str):
+        return saved(kind).list()
+
+    @app.post("/api/items/{kind}")
+    def add_item(kind: str, image: UploadFile = File(), name: str = Form(""), type: str = Form(TYPES[0]),
+                 notes: str = Form("")):
+        shelf, fields = saved(kind), details(kind, name, type, notes)
+        return shelf.add(read_upload(image, "pessoa" if kind == "people" else "peça"), fields)
+
+    @app.patch("/api/items/{kind}/{iid}")
+    def edit_item(kind: str, iid: str, image: UploadFile | None = File(None), name: str = Form(""),
+                  type: str = Form(TYPES[0]), notes: str = Form("")):
+        shelf, fields = saved(kind, iid), details(kind, name, type, notes)
+        img = read_upload(image, "pessoa" if kind == "people" else "peça") if image else None
+        return shelf.edit(iid, img, fields)
+
+    @app.get("/api/items/{kind}/{iid}/image")
+    def item_image(kind: str, iid: str):
+        shelf = saved(kind, iid)
+        return FileResponse(shelf.folder(iid) / shelf.file)
+
+    @app.get("/api/items/{kind}/{iid}/usage")
+    def usage(kind: str, iid: str):
+        return {"count": sum((d / "meta.json").exists() for d in saved(kind, iid).used_in(iid, results))}
+
+    @app.delete("/api/items/{kind}/{iid}")
+    def delete_item(kind: str, iid: str, trials: bool = False):
+        shelf = saved(kind, iid)
+        used = shelf.used_in(iid, results) if trials else []
+        if any(not (d / "meta.json").exists() for d in used):
+            raise HTTPException(409, "Há uma prova em andamento com esta foto. Espere terminar ou cancele a prova.")
+        for d in used:
+            shutil.rmtree(d)
+        shutil.rmtree(shelf.folder(iid))
+        return {"deleted": len(used)}
 
     return app
 

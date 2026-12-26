@@ -16,7 +16,7 @@ const CHROME = process.env.CHROME || "C:/Program Files/Google/Chrome/Application
 const csp = [...readFileSync(root + "/app/server.py", "utf8").matchAll(/"(default-src [^"]+)"/g)][0][1];
 const drapia = http.createServer((q, r) => {
   r.setHeader("Content-Security-Policy", csp);
-  if (q.url === "/api/results") return r.setHeader("Content-Type", "application/json"), r.end("[]");
+  if (q.url === "/api/results" || q.url.startsWith("/api/items/")) return r.setHeader("Content-Type", "application/json"), r.end("[]");
   const f = q.url === "/" ? "index.html" : path.basename(q.url);
   r.setHeader("Content-Type", {html: "text/html", js: "text/javascript", css: "text/css"}[f.split(".").pop()] || "text/plain");
   try { r.end(readFileSync(`${root}/app/static/${f}`)); } catch { r.statusCode = 404; r.end(); }

@@ -1,14 +1,14 @@
 # Drapia: feito, falta e próximo passo
 
-Situação em 2026-12-24. Visão completa do produto: [PROJECT_SCOPE.md](../PROJECT_SCOPE.md). Itens marcados com **(proposta)** ainda dependem da sua confirmação.
+Situação em 2026-12-26. Visão completa do produto: [PROJECT_SCOPE.md](../PROJECT_SCOPE.md). Itens marcados com **(proposta)** ainda dependem da sua confirmação.
 
 ## 1. Resumo
 
 O Drapia é um guarda-roupa digital com provador virtual que roda no próprio PC, pelo navegador, sem enviar fotos para a nuvem.
 
-Hoje existe **um provador que veste uma peça de cima em uma foto**. Guarda-roupa, conjuntos e lista de desejos ainda não existem.
+Hoje existe **um provador que veste uma peça de cima em uma foto**, com guarda-roupa e fotos salvas. Conjuntos e lista de desejos ainda não existem.
 
-**Próximo passo (a confirmar com você):** guarda-roupa e minhas fotos (C1, C2).
+**Próximo passo (a confirmar com você):** usar o guarda-roupa com peças reais e fechar a Fase 0; depois, calças (B2).
 
 ## 2. Regras do produto
 
@@ -42,11 +42,12 @@ Definidas por você durante os testes ou no escopo:
 | Gerar versão final | Feito, imagem final gerada com a jaqueta |
 | Baixar e excluir | Excluir testado na página; em Baixar, o link entrega a imagem, mas o clique não foi feito |
 | Liberar os modelos após 5 minutos sem provas | Feito, medido com o motor real |
+| Guarda-roupa e minhas fotos: guardar, editar, buscar, excluir e provar sem reenviar | Testado na página com motor simulado |
 | Tela estreita (390 px) | Conferida, sem rolagem lateral |
 | Aviso e nova tentativa quando surge tecido que não é da peça | Feito, calibrado com uma só jaqueta |
 | Recusa de acesso vindo de outros sites | Coberto por teste automático |
 
-Os 20 testes automáticos passaram na última execução. Eles usam um motor simulado: não avaliam a qualidade das imagens.
+Os 28 testes automáticos passaram na última execução. Eles usam um motor simulado: não avaliam a qualidade das imagens.
 
 ### Medições (RTX 4070 Laptop, 8 GB)
 
@@ -100,8 +101,8 @@ São poucos casos: mostram que o caminho é viável, não que a qualidade está 
 
 | # | Módulo | Pronto quando |
 |---|---|---|
-| C1 | Guarda-roupa | Cadastrar, editar, buscar e excluir peças; provar uma peça salva sem enviá-la de novo |
-| C2 | Minhas fotos | Guardar, trocar e excluir as fotos da pessoa |
+| C1 | Guarda-roupa | **Feito em 2026-12-26, falta seu uso com peças reais.** Só peças de cima, como o provador. Cadastrar, editar, buscar e excluir peças; provar uma peça salva sem enviá-la de novo |
+| C2 | Minhas fotos | **Feito em 2026-12-26, falta seu uso.** Guardar, trocar e excluir as fotos da pessoa |
 | C3 | Conjuntos e coleções | Salvar combinações de peças próprias e desejadas |
 | C4 | Lista de desejos | Guardar link, loja e preço datado; somar o que falta comprar |
 | C5 | Importar por link | Fotos pelo link: feito ([desenho](superpowers/specs/2026-12-24-provar-por-link-design.md)), confirmado por você em 2026-12-24; falta anotar quais lojas funcionam. Nome, loja e preço ficam com C4 |
