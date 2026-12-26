@@ -19,11 +19,13 @@
         <input type="file" id="person" accept="image/jpeg,image/png,image/webp">
         <label for="person"><img alt="" hidden><span class="empty"><b>Foto da pessoa</b><small>De frente, com rosto e tronco visíveis</small></span></label>
         <button type="button" class="swap" hidden>Trocar pessoa</button>
+        <button type="button" class="swap keep" hidden>Guardar foto</button>
       </div>
       <div class="drop" data-kind="garment">
         <input type="file" id="garment" accept="image/jpeg,image/png,image/webp">
         <label for="garment"><img alt="" hidden><span class="empty"><b>Foto da peça</b><small>Peça de cima, sozinha em fundo liso ou vestida e fechada</small></span></label>
         <button type="button" class="swap" hidden>Trocar peça</button>
+        <button type="button" class="swap keep" hidden>Guardar no guarda-roupa</button>
       </div>
     </div>
     <p class="hint">Clique, arraste ou cole um print com <kbd>Ctrl</kbd> <kbd>V</kbd>.</p>
@@ -64,6 +66,23 @@
     </div>
   </section>
 </main>
+<section id="garments" class="shelf" aria-labelledby="h-garments">
+  <div class="top">
+    <h2 id="h-garments">Guarda-roupa</h2>
+    <input id="search" type="search" placeholder="Buscar peça" aria-label="Buscar peça" hidden>
+    <button type="button" class="add">Adicionar peça</button>
+  </div>
+  <p class="hint none"></p>
+  <ul class="cards"></ul>
+</section>
+<section id="people" class="shelf" aria-labelledby="h-people">
+  <div class="top">
+    <h2 id="h-people">Minhas fotos</h2>
+    <button type="button" class="add">Adicionar foto</button>
+  </div>
+  <p class="hint none"></p>
+  <ul class="cards"></ul>
+</section>
 <section id="history" hidden aria-label="Provas anteriores">
   <h2>Provas anteriores</h2>
   <ul id="strip"></ul>
@@ -71,6 +90,30 @@
 <dialog id="ask">
   <p>Excluir esta prova? A imagem e as fotos usadas nela serão apagadas deste computador.</p>
   <form method="dialog"><button value="no">Manter</button><button value="yes" class="primary">Excluir</button></form>
+</dialog>
+<dialog id="item" aria-labelledby="itemtitle">
+  <form id="itemform">
+    <h2 id="itemtitle"></h2>
+    <div class="pic">
+      <input type="file" id="itemfile" accept="image/jpeg,image/png,image/webp">
+      <label for="itemfile"><img id="itemimg" alt="" hidden><span id="itempick"></span></label>
+    </div>
+    <label>Nome<input id="itemname" maxlength="80" autocomplete="off"></label>
+    <label class="only-garment">Tipo<select id="itemtype">
+      <option>Camiseta<option>Camisa<option>Blusa<option>Moletom<option>Jaqueta<option>Outra peça de cima
+    </select></label>
+    <label class="only-garment">Observações<textarea id="itemnotes" maxlength="500" rows="2"></textarea></label>
+    <p id="itemerror" role="alert" hidden></p>
+    <div class="buttons">
+      <button type="button" id="itemdelete">Excluir</button>
+      <button type="button" id="itemcancel">Cancelar</button>
+      <button id="itemsave" class="primary">Guardar</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="askitem">
+  <p id="askitemtext"></p>
+  <form method="dialog"><button value="no">Manter</button><button value="item" id="askonly">Excluir</button><button value="all" id="askall" class="primary"></button></form>
 </dialog>
 <script src="/static/app.js"></script>
 </body>
