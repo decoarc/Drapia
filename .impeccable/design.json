@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-31T11:05:00Z",
+  "title": "Design System: Drapia",
+  "extensions": {
+    "colorMeta": {
+      "primary": { "role": "primary", "displayName": "Azul de prova", "canonical": "#2563eb", "tonalRamp": ["#1e3a8a", "#1d4ed8", "#2563eb", "#3b82f6", "#60a5fa", "#93c5fd", "#dbeafe", "#eff6ff"] },
+      "ink": { "role": "neutral", "displayName": "Tinta", "canonical": "#111827", "tonalRamp": ["#030712", "#111827", "#1f2937", "#374151", "#4b5563", "#9ca3af", "#e5e7eb", "#f9fafb"] }
+    },
+    "typographyMeta": {
+      "title": { "displayName": "Title", "purpose": "Nome do produto no cabeçalho." },
+      "body": { "displayName": "Body", "purpose": "Texto da página e controles." },
+      "label": { "displayName": "Label", "purpose": "Dicas e legendas." }
+    },
+    "shadows": [],
+    "motion": [{ "name": "result-rise", "value": "rise .28s cubic-bezier(.16,1,.3,1)", "purpose": "Entrada curta do resultado, com a imagem já visível." }],
+    "breakpoints": [{ "name": "stack", "value": "820px" }]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Ação principal, como Provar.",
+      "html": "<button class=\"ds-btn-primary\">Provar</button>",
+      "css": ".ds-btn-primary{font:700 15px/1.45 \"Source Sans 3\",sans-serif;color:#fff;background:#2563eb;border:1px solid #2563eb;border-radius:8px;padding:12px 14px} .ds-btn-primary:hover{background:#1d4ed8;border-color:#1d4ed8} .ds-btn-primary:focus-visible{outline:3px solid #2563eb;outline-offset:2px}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Ação secundária, como Buscar ou Cancelar.",
+      "html": "<button class=\"ds-btn-secondary\">Buscar</button>",
+      "css": ".ds-btn-secondary{font:400 15px/1.45 \"Source Sans 3\",sans-serif;color:#111827;background:#fff;border:1px solid #d1d5db;border-radius:8px;padding:9px 14px} .ds-btn-secondary:hover{border-color:#111827} .ds-btn-secondary:focus-visible{outline:3px solid #2563eb;outline-offset:2px}"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Campo do link do produto.",
+      "html": "<input class=\"ds-input\" placeholder=\"https://\">",
+      "css": ".ds-input{font:400 15px/1.45 \"Source Sans 3\",sans-serif;color:#111827;background:#fff;border:1px solid #d1d5db;border-radius:8px;padding:9px 12px} .ds-input::placeholder{color:#4b5563} .ds-input:focus-visible{outline:3px solid #2563eb;outline-offset:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "O provador habitual",
+    "overview": "A página é uma ferramenta clara para provar uma peça. O fundo é cinza frio, os painéis são brancos, e a ação principal é azul. A pessoa encontra as fotos à esquerda, o resultado à direita e o que já guardou logo abaixo.\n\nO visual recusa o protótipo cinza com Segoe UI e qualquer enfeite que esconda a prova. Fotos reais ocupam os quadros. O texto permanece em português e direto.",
+    "keyCharacteristics": [
+      "Fundo cinza frio e painéis brancos com borda fina",
+      "Source Sans 3 em toda a página",
+      "Azul só na ação principal, na seleção e no foco",
+      "Fotos da pessoa, da peça e do resultado em tamanho de leitura"
+    ],
+    "rules": [{ "name": "The One Blue Rule", "body": "O azul marca a ação principal, a seleção e o foco. O resto da página fica em cinza e branco.", "section": "colors" }],
+    "dos": [
+      "Do manter o fundo #f3f4f6, os painéis brancos e o azul #2563eb na ação principal.",
+      "Do usar Source Sans 3 nos títulos, no corpo e nos controles.",
+      "Do mostrar a foto inteira nos quadros e no resultado.",
+      "Do deixar Provar como o único botão azul de largura total do formulário."
+    ],
+    "donts": [
+      "Don't voltar à Segoe UI ou ao azul antigo #1f4fd1.",
+      "Don't cortar a foto da peça ou da pessoa para preencher o quadro.",
+      "Don't usar sombra larga nos painéis, cards ou diálogos.",
+      "Don't esconder a frase de que as fotos ficam neste computador."
+    ]
+  }
+}

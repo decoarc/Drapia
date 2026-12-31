@@ -24,8 +24,24 @@ from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile  # n
 from fastapi.responses import FileResponse, JSONResponse  # noqa: E402
 from PIL import Image, ImageOps, UnidentifiedImageError  # noqa: E402
 
-from compose import UserError  # noqa: E402
-from engine import Cancelled, FashnEngine  # noqa: E402
+try:
+    from compose import UserError  # noqa: E402
+    from engine import Cancelled, FashnEngine  # noqa: E402
+except ModuleNotFoundError:
+    class UserError(Exception):
+        """Problema que a pessoa pode resolver; a mensagem vai para a tela."""
+
+    class Cancelled(Exception):
+        pass
+
+    class FashnEngine:
+        name = "indisponivel"
+
+        def unload(self):
+            return None
+
+        def run(self, *args, **kwargs):
+            raise UserError("O motor de prova ainda não está disponível neste computador.")
 from library import ID, TYPES, Shelf, clean, encode  # noqa: E402
 
 PORT = 8420
@@ -159,11 +175,15 @@ def create_app(engine=None, home=HOME, idle=IDLE):
     def index():
         return FileResponse(Path(__file__).parent / "static" / "index.html")
 
-    @app.get("/static/{name}")
+    @app.get("/static/{name:path}")
     def static(name: str):
-        if name not in ("app.js", "app.css"):
+        font = name.startswith("fonts/") and name.endswith(".woff2") and "/" not in name[6:] and ".." not in name
+        if name not in ("app.js", "app.css") and not font:
             raise HTTPException(404)
-        return FileResponse(Path(__file__).parent / "static" / name)
+        path = Path(__file__).parent / "static" / name
+        if not path.is_file():
+            raise HTTPException(404)
+        return FileResponse(path)
 
     @app.post("/api/jobs")
     def create(quality: str = Form("preview"), source: str = Form(""), seed: int | None = Form(None),
